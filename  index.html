@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IL TAGLIO D'ORO — Servizi & Prenotazioni</title>
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --panel: #141416;
+      --panel-2: #19191d;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.22);
+      --gold-glow: rgba(212, 175, 55, 0.12);
+      --text: #f4f1ea;
+      --muted: #b5afa3;
+      --line: rgba(212, 175, 55, 0.35);
+      --line-soft: rgba(255, 255, 255, 0.08);
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #1b1811 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 18px 14px 44px;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* Header / Crest */
+    .brand-card {
+      background: linear-gradient(180deg, #171510 0%, #101012 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 22px 22px 0 0;
+      padding: 26px 20px 24px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .crest {
+      width: 82px;
+      height: 54px;
+      margin: 0 auto 14px;
+      display: block;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      margin: 8px 0 0;
+      font-size: 0.82rem;
+      letter-spacing: 0.22em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .gold-divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 0;
+    }
+
+    /* Listino Card */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-top: none;
+      border-radius: 0 0 22px 22px;
+      padding: 22px 18px 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      font-size: 0.98rem;
+      text-transform: uppercase;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .section-desc {
+      margin: 12px 0 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .service-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 12px;
+      border-bottom: 1px solid var(--line-soft);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease;
+    }
+
+    .service-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .service-row:hover {
+      background: var(--gold-glow);
+    }
+
+    .service-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .srv-check {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .gold-box {
+      width: 28px;
+      height: 44px;
+      border: 2px solid var(--gold);
+      border-radius: 5px;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .srv-check:checked + .gold-box {
+      background: var(--gold);
+      box-shadow: 0 0 14px var(--gold-soft);
+    }
+
+    .srv-check:checked + .gold-box::after {
+      content: "✓";
+      color: #0b0b0c;
+      font-weight: 900;
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .service-name {
+      font-size: 1.12rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .service-price {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .service-price.free {
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    /* Booking Panel */
+    .booking-box {
+      margin-top: 22px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 16px;
+    }
+
+    .booking-title {
+      margin: 0 0 4px;
+      color: var(--gold);
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .booking-sub {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    label.field-label {
+      display: block;
+      margin: 12px 0 6px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    input[type="date"],
+    input[type="text"],
+    input[type="tel"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #101013;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .slot-btn {
+      padding: 10px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #101013;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .slot-btn.active {
+      background: var(--gold);
+      color: #0b0b0c;
+      border-color: var(--gold);
+    }
+
+    .slot-btn:disabled {
+      opacity: 0.32;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    .total-bar {
+      margin-top: 16px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: #101013;
+      border: 1px solid var(--line-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1rem;
+    }
+
+    .total-bar strong {
+      color: var(--gold);
+      font-size: 1.2rem;
+    }
+
+    .submit-btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--gold);
+      color: #0b0b0c;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .msg {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .msg.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid var(--ok);
+      color: #bbf7d0;
+    }
+
+    .msg.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--err);
+      color: #fecaca;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="brand-card">
+      <svg class="crest" viewBox="0 0 120 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M12 10L60 66L108 10" stroke="#d4af37" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="34" cy="18" r="7" stroke="#d4af37" stroke-width="3.5"/>
+        <circle cx="86" cy="18" r="7" stroke="#d4af37" stroke-width="3.5"/>
+        <path d="M39 23L76 48" stroke="#d4af37" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M81 23L44 48" stroke="#d4af37" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <h1 class="brand-title">IL TAGLIO D'ORO</h1>
+      <p class="brand-sub">Salone Unisex · Capelli e Bellezza</p>
+    </header>
+
+    <div class="gold-divider"></div>
+
+    <main class="card">
+      <div class="section-head">
+        <span>☰</span>
+        <span>Servizi &amp; Listino Prezzi</span>
+      </div>
+      <p class="section-desc">Seleziona i servizi per il tuo appuntamento.</p>
+
+      <div id="servicesContainer">
+        <label class="service-row">
+          <span class="service-left">
+            <input type="checkbox" class="srv-check" value="Taglio Capelli" data-price="15" />
+            <span class="gold-box"></span>
+            <span class="service-name">Taglio Capelli</span>
+          </span>
+          <span class="service-price">15 €</span>
+        </label>
+
+        <label class="service-row">
+          <span class="service-left">
+            <input type="checkbox" class="srv-check" value="Regolazione Barba" data-price="5" />
+            <span class="gold-box"></span>
+            <span class="service-name">Regolazione Barba</span>
+          </span>
+          <span class="service-price">5 €</span>
+        </label>
+
+        <label class="service-row">
+          <span class="service-left">
+            <input type="checkbox" class="srv-check" value="Taglio Capelli e Barba" data-price="20" />
+            <span class="gold-box"></span>
+            <span class="service-name">Taglio Capelli e Barba</span>
+          </span>
+          <span class="service-price">20 €</span>
+        </label>
+
+        <label class="service-row">
+          <span class="service-left">
+            <input type="checkbox" class="srv-check" value="Taglio Capelli Bimbo" data-price="10" />
+            <span class="gold-box"></span>
+            <span class="service-name">Taglio Capelli Bimbo</span>
+          </span>
+          <span class="service-price">10 €</span>
+        </label>
+
+        <label class="service-row">
+          <span class="service-left">
+            <input type="checkbox" class="srv-check" value="Maschera Viso" data-price="5" />
+            <span class="gold-box"></span>
+            <span class="service-name">Maschera Viso</span>
+          </span>
+          <span class="service-price">5 €</span>
+        </label>
+
+        <label class="service-row">
+          <span class="service-left">
+            <input type="checkbox" class="srv-check" value="Piega" data-price="5" />
+            <span class="gold-box"></span>
+            <span class="service-name">Piega</span>
+          </span>
+          <span class="service-price">5 €</span>
+        </label>
+
+        <label class="service-row">
+          <span class="service-left">
+            <input type="checkbox" class="srv-check" value="Lavaggio" data-price="0" />
+            <span class="gold-box"></span>
+            <span class="service-name">Lavaggio</span>
+          </span>
+          <span class="service-price free">Gratuito</span>
+        </label>
+      </div>
+
+      <section class="booking-box">
+        <h2 class="booking-title">Prenota il tuo appuntamento</h2>
+        <p class="booking-sub">Mantova · Chiuso il lunedì · Slot da 30 minuti</p>
+
+        <label class="field-label" for="dateInput">Data</label>
+        <input type="date" id="dateInput" required />
+
+        <label class="field-label">Orario disponibile</label>
+        <div id="slots" class="slots"></div>
+
+        <label class="field-label" for="nameInput">Nome e cognome</label>
+        <input type="text" id="nameInput" placeholder="Es. Marco Rossi" required />
+
+        <label class="field-label" for="phoneInput">Telefono</label>
+        <input type="tel" id="phoneInput" placeholder="Es. +39 333 000 0000" required />
+
+        <div class="total-bar">
+          <span>Totale</span>
+          <strong id="totalValue">0 €</strong>
+        </div>
+
+        <button id="submitBtn" class="submit-btn" type="button">Conferma prenotazione</button>
+        <div id="msg" class="msg"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwOtev91pAdGXKG2uAmviGefcOfYZ9UwHTay12DsS-5nS1PU9WKmgqPIgllhKF8oDZn/exec";
+
+    const dateInput = document.getElementById("dateInput");
+    const slotsEl = document.getElementById("slots");
+    const totalValue = document.getElementById("totalValue");
+    const submitBtn = document.getElementById("submitBtn");
+    const msgEl = document.getElementById("msg");
+    const checkboxes = [...document.querySelectorAll(".srv-check")];
+
+    let selectedTime = "";
+
+    function showMsg(text, isErr = false) {
+      msgEl.textContent = text;
+      msgEl.className = "msg " + (isErr ? "err" : "ok");
+    }
+
+    function isMonday(dateStr) {
+      if (!dateStr) return false;
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return new Date(y, m - 1, d).getDay() === 1;
+    }
+
+    function generateSlots() {
+      const slots = [];
+      for (let h = 9; h < 21; h++) {
+        for (const min of ["00", "30"]) {
+          slots.push(`${String(h).padStart(2, "0")}:${min}`);
+        }
+      }
+      return slots;
+    }
+
+    function getSelectedServices() {
+      const picked = checkboxes.filter(c => c.checked);
+      return {
+        names: picked.map(c => c.value),
+        total: picked.reduce((acc, c) => acc + Number(c.dataset.price || 0), 0)
+      };
+    }
+
+    checkboxes.forEach(cb => {
+      cb.addEventListener("change", () => {
+        totalValue.textContent = `${getSelectedServices().total} €`;
+      });
+    });
+
+    async function loadSlots() {
+      selectedTime = "";
+      slotsEl.innerHTML = "";
+      const dateStr = dateInput.value;
+      if (!dateStr) return;
+
+      if (isMonday(dateStr)) {
+        showMsg("Siamo chiusi il lunedì. Seleziona un altro giorno.", true);
+        return;
+      }
+
+      msgEl.className = "msg";
+      slotsEl.innerHTML = "Caricamento...";
+
+      let booked = [];
+      try {
+        const res = await fetch(`${SCRIPT_URL}?date=${encodeURIComponent(dateStr)}`);
+        const data = await res.json();
+        booked = Array.isArray(data) ? data : [];
+      } catch (e) {
+        showMsg("Impossibile verificare la disponibilità al momento.", true);
+      }
+
+      slotsEl.innerHTML = "";
+      for (const slot of generateSlots()) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "slot-btn";
+        btn.textContent = slot;
+        if (booked.includes(slot)) {
+          btn.disabled = true;
+        } else {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".slot-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            selectedTime = slot;
+          });
+        }
+        slotsEl.appendChild(btn);
+      }
+    }
+
+    dateInput.min = new Date().toISOString().split("T")[0];
+    dateInput.addEventListener("change", loadSlots);
+
+    submitBtn.addEventListener("click", async () => {
+      const date = dateInput.value;
+      const name = document.getElementById("nameInput").value.trim();
+      const phone = document.getElementById("phoneInput").value.trim();
+      const { names, total } = getSelectedServices();
+
+      if (!date || isMonday(date)) return showMsg("Seleziona un giorno valido (non lunedì).", true);
+      if (!selectedTime) return showMsg("Seleziona un orario.", true);
+      if (!name || !phone) return showMsg("Inserisci nome e telefono.", true);
+      if (!names.length) return showMsg("Seleziona almeno un servizio.", true);
+
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            date,
+            time: selectedTime,
+            name,
+            phone,
+            services: names.join(", "),
+            total
+          })
+        });
+        const result = await res.json();
+        if (result.status === "taken") {
+          showMsg("Questo orario è appena stato prenotato. Scegline un altro.", true);
+          await loadSlots();
+        } else if (result.status === "ok") {
+          showMsg(`Prenotazione confermata per ${date} alle ${selectedTime}.`);
+          document.getElementById("nameInput").value = "";
+          document.getElementById("phoneInput").value = "";
+          checkboxes.forEach(c => { c.checked = false; });
+          totalValue.textContent = "0 €";
+          await loadSlots();
+        } else {
+          showMsg("Errore durante il salvataggio della prenotazione.", true);
+        }
+      } catch (e) {
+        showMsg("Errore di rete durante l'invio.", true);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
